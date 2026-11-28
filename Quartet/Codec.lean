@@ -35,25 +35,26 @@ def solvePair (inv aj s t : Nibble) : Nibble × Nibble :=
   (x, s ^^^ x)
 
 def fixed (a b c d p q : Nibble) (m : BitVec 6) : Four :=
-  if valid m = 0 then (0,0,0,0) else
   let known := fun (i : Nat) (v : Nibble) => if m.getLsbD i then 0 else v
   let sums := code4 (known 0 a) (known 1 b) (known 2 c) (known 3 d)
   let s := p ^^^ sums.1
   let t := q ^^^ sums.2
   let single := fun inv => if m.getLsbD 4 then scale inv t else s
-  match m.extractLsb' 0 4 with
-  | 0 => (a,b,c,d)
-  | 1 => (single 1,b,c,d)
-  | 2 => (a,single 9,c,d)
-  | 4 => (a,b,single 13,d)
-  | 8 => (a,b,c,single 15)
-  | 3 => let xy := solvePair 14 2 s t; (xy.1,xy.2,c,d)
-  | 5 => let xy := solvePair 11 4 s t; (xy.1,b,xy.2,d)
-  | 9 => let xy := solvePair 2 8 s t; (xy.1,b,c,xy.2)
-  | 6 => let xy := solvePair 7 4 s t; (a,xy.1,xy.2,d)
-  | 10 => let xy := solvePair 12 8 s t; (a,xy.1,c,xy.2)
-  | 12 => let xy := solvePair 10 8 s t; (a,b,xy.1,xy.2)
-  | _ => (0,0,0,0)
+  let xy01 := solvePair 14 2 s t
+  let xy02 := solvePair 11 4 s t
+  let xy03 := solvePair 2 8 s t
+  let xy12 := solvePair 7 4 s t
+  let xy13 := solvePair 12 8 s t
+  let xy23 := solvePair 10 8 s t
+  let choose := fun (i : Nat) (raw one : Nibble) (j : Nat) (jval : Nibble)
+      (k : Nat) (kval : Nibble) (l : Nat) (lval : Nibble) =>
+    if valid m = 0 then 0 else if m.getLsbD i then
+      if m.getLsbD j then jval else if m.getLsbD k then kval else if m.getLsbD l then lval else one
+    else raw
+  (choose 0 a (single 1) 1 xy01.1 2 xy02.1 3 xy03.1,
+   choose 1 b (single 9) 0 xy01.2 2 xy12.1 3 xy13.1,
+   choose 2 c (single 13) 0 xy02.2 1 xy12.2 3 xy23.1,
+   choose 3 d (single 15) 0 xy03.2 1 xy13.2 2 xy23.2)
 
 def fix4 (a b c d p q : Nibble) (m : BitVec 6) :=
   let f := fixed a b c d p q m
