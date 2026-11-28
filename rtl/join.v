@@ -36,6 +36,7 @@ module qa_latch (
     assign np = flush || (send && trailer) ? 8'b0 : send ? pos + 8'd1 : pos;
     assign nhl = !flush && (grab_l || (!send && hl));
     assign nhr = !flush && (grab_r || (!send && hr));
-    assign ndl = flush ? 64'b0 : grab_l ? wl : send ? 64'b0 : dl;
-    assign ndr = flush ? 64'b0 : grab_r ? wr : send ? 64'b0 : dr;
+    wire hold_old = !(flush || send);
+    assign ndl = (!flush && grab_l) ? wl : hold_old ? dl : 64'b0;
+    assign ndr = (!flush && grab_r) ? wr : hold_old ? dr : 64'b0;
 endmodule

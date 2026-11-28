@@ -60,13 +60,16 @@ def qa_latch
   let w23 : BitVec 1 := BitVec.ofBool ((w22 != 0) && («hr» != 0))
   let w24 : BitVec 1 := BitVec.ofBool ((w21 != 0) || (w23 != 0))
   let w25 : BitVec 1 := BitVec.ofBool ((w16 != 0) && (w24 != 0))
-  let w26 : BitVec 64 := if «send» = 1 then (0 : BitVec 64) else «dl»
-  let w27 : BitVec 64 := if w11 = 1 then «wl» else w26
-  let w28 : BitVec 64 := if «flush» = 1 then (0 : BitVec 64) else w27
-  let w29 : BitVec 64 := if «send» = 1 then (0 : BitVec 64) else «dr»
-  let w30 : BitVec 64 := if w21 = 1 then «wr» else w29
-  let w31 : BitVec 64 := if «flush» = 1 then (0 : BitVec 64) else w30
-  (w5, w15, w25, w28, w31)
+  let w26 : BitVec 1 := BitVec.ofBool («flush» == (0 : BitVec 1))
+  let w27 : BitVec 1 := BitVec.ofBool ((w26 != 0) && (w11 != 0))
+  let w28 : BitVec 1 := BitVec.ofBool ((«flush» != 0) || («send» != 0))
+  let w29 : BitVec 64 := if w28 = 1 then (0 : BitVec 64) else «dl»
+  let w30 : BitVec 64 := if w27 = 1 then «wl» else w29
+  let w31 : BitVec 1 := BitVec.ofBool («flush» == (0 : BitVec 1))
+  let w32 : BitVec 1 := BitVec.ofBool ((w31 != 0) && (w21 != 0))
+  let w33 : BitVec 64 := if w28 = 1 then (0 : BitVec 64) else «dr»
+  let w34 : BitVec 64 := if w32 = 1 then «wr» else w33
+  (w5, w15, w25, w30, w34)
 
 def qa_code4
     («a» : BitVec 4) («b» : BitVec 4) («c» : BitVec 4) («d» : BitVec 4) : BitVec 4 × BitVec 4 :=
